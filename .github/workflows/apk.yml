@@ -1,0 +1,38 @@
+
+name: Build HUD Precision APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar arquivos do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extrair projeto
+        run: unzip -o HUD_Precision.zip
+
+      - name: Baixar Gradle 8.7
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.7-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+
+      - name: Compilar aplicativo
+        run: |
+          ./gradle-8.7/bin/gradle -p HUD_Precision :app:assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUD-Precision-APK
+          path: HUD_Precision/app/build/outputs/apk/debug/app-debug.apk
